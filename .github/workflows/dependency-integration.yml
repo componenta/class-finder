@@ -1,8 +1,6 @@
 name: Discovery dependency integration
 
 on:
-  push:
-    branches: ['fix/deep-audit-2026-11-25']
   workflow_dispatch:
 
 jobs:
