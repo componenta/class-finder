@@ -292,7 +292,9 @@ available independently of application builds.
 The factories receive `Componenta\Config\ContainerValue` and use its configuration
 for filters and listeners. To invoke them directly, pass
 `new ContainerValue($services, $config)` with a PSR-11 container and the runtime
-configuration. Named listener services must implement `ClassListenerInterface`.
+configuration. The listener provider resolves named services via
+`service($id, ClassListenerInterface::class)`. Optional dependencies such as
+the logger use `findService(LoggerInterface::class)`.
 The Config 4.1 contract tests also run independently of Componenta DI.
 
 Pass the package's configuration provider to your composition root. It returns

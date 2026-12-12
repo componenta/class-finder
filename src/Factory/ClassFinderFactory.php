@@ -27,8 +27,8 @@ final class ClassFinderFactory
 
         return new ClassFinder(
             $filters,
-            $container->find(TokenizerInterface::class),
-            $container->find(LoggerInterface::class),
+            $container->findService(TokenizerInterface::class),
+            $container->findService(LoggerInterface::class),
         );
     }
 }

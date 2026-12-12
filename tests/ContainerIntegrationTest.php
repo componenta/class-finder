@@ -24,8 +24,8 @@ it('reads filters and listener services from the runtime Config in the existing 
     );
     $container = (new ContainerFactory())->create($composition->config, $composition->dependencies);
 
-    $classes = $container->get(ClassFinderInterface::class)->find(__DIR__ . '/Fixture')->toArray();
+    $classes = $container->service(ClassFinderInterface::class)->find(__DIR__ . '/Fixture')->toArray();
     expect(array_map(static fn ($info): string => $info->fullyQualifiedName, $classes))->toBe([UserController::class]);
-    expect($container->get(ClassListenerProviderInterface::class)->getClassListeners())
-        ->toBe([$container->get(SimpleListener::class)]);
+    expect($container->service(ClassListenerProviderInterface::class)->getClassListeners())
+        ->toBe([$container->service(SimpleListener::class)]);
 })->group('componenta-di');

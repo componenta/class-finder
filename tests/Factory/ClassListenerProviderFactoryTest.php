@@ -62,7 +62,7 @@ it('rejects malformed listener registrations through the runtime container', fun
     $container = (new \Componenta\DI\ContainerFactory())->create($composition->config, $composition->dependencies);
 
     try {
-        $container->get(\Componenta\ClassFinder\ClassListenerProviderInterface::class);
+        $container->service(\Componenta\ClassFinder\ClassListenerProviderInterface::class);
     } catch (\Componenta\DI\Exception\ResolutionException $exception) {
         expect($exception->getPrevious())->toBeInstanceOf(InvalidArgumentException::class)
             ->and($exception->getPrevious()->getMessage())->toContain(ConfigKey::LISTENERS);

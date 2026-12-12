@@ -14,7 +14,7 @@ final class ClassListenerNotifierFactory
     public function __invoke(ContainerValue $container): ClassListenerNotifier
     {
         return new ClassListenerNotifier(
-            $container->find(ClassListenerProviderInterface::class) ?? new ClassListenerProvider(),
+            $container->findService(ClassListenerProviderInterface::class) ?? new ClassListenerProvider(),
         );
     }
 }

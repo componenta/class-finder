@@ -18,7 +18,7 @@ composer require componenta/class-finder
 - `symfony/finder`
 - `componenta/tokenizer` 1.0.1+
 - `componenta/filter` 2.x
-- `componenta/config` 3.x или 4.x
+- `componenta/config` ^4.1
 - `componenta/arrayable`
 - `componenta/iterator` 1.1.2+
 - `psr/container`
@@ -242,9 +242,11 @@ final class RouteCollector implements FinalizableListenerInterface
 
 ## Интеграция с контейнером
 
-Контракты фабрик и композиции конфигурации проверяются с Config 3.x и 4.x независимо
-от конкретной реализации контейнера. Отдельные интеграционные тесты DI 5.x
-используют Config 3.x в соответствии с ограничением зависимости самого DI 5.x.
+Фабрики принимают `Componenta\Config\ContainerValue`. Для прямого вызова передайте
+`new ContainerValue($services, $config)` с контейнером PSR-11 и конфигурацией.
+Провайдер запрашивает именованные сервисы через `service($id, ClassListenerInterface::class)`.
+Необязательные зависимости, например логгер, фабрики получают через
+`findService(LoggerInterface::class)`.
 
 ```php
 $contribution = (new Componenta\ClassFinder\ConfigProvider())();

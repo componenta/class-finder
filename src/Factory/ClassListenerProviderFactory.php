@@ -47,7 +47,7 @@ final class ClassListenerProviderFactory
                 );
             }
 
-            $listeners[] = $container->get($listener, ClassListenerInterface::class);
+            $listeners[] = $container->service($listener, ClassListenerInterface::class);
         }
 
         return new ClassListenerProvider($listeners);
