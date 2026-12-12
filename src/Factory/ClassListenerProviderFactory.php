@@ -7,27 +7,18 @@ namespace Componenta\ClassFinder\Factory;
 use Componenta\ClassFinder\ClassListenerInterface;
 use Componenta\ClassFinder\ClassListenerProvider;
 use Componenta\ClassFinder\ConfigKey;
-use Componenta\Config\Config;
-use Psr\Container\ContainerInterface;
+use Componenta\Config\ContainerValue;
+use Componenta\Config\Exception\InvalidContainerValueException;
 
 final class ClassListenerProviderFactory
 {
     /**
-     * @throws \InvalidArgumentException If a resolved listener does not implement ClassListenerInterface.
+     * @throws \InvalidArgumentException For malformed listener configuration.
+     * @throws InvalidContainerValueException For a service that is not a class listener.
      */
-    public function __invoke(ContainerInterface $container): ClassListenerProvider
+    public function __invoke(ContainerValue $container): ClassListenerProvider
     {
-        $config = $container->has('config') ? $container->get('config') : [];
-        $listenerEntries = match (true) {
-            $config instanceof Config => $config->get(ConfigKey::LISTENERS, []),
-            is_array($config) => array_key_exists(ConfigKey::LISTENERS, $config) ? $config[ConfigKey::LISTENERS] : [],
-            default => throw new \InvalidArgumentException(sprintf(
-                'Service "config" must be an array or %s, got %s.',
-                Config::class,
-                get_debug_type($config),
-            )),
-        };
-
+        $listenerEntries = $container->config->get(ConfigKey::LISTENERS, []);
         if (!is_array($listenerEntries)) {
             throw new \InvalidArgumentException(sprintf(
                 'Configuration "%s" must be an array of listeners, got %s.',
@@ -56,21 +47,7 @@ final class ClassListenerProviderFactory
                 );
             }
 
-            $resolved = $container->get($listener);
-
-            if (!$resolved instanceof ClassListenerInterface) {
-                throw new \InvalidArgumentException(
-                    sprintf(
-                        'Listener "%s" (key: %s) must implement %s, got %s',
-                        $listener,
-                        $key,
-                        ClassListenerInterface::class,
-                        get_debug_type($resolved),
-                    ),
-                );
-            }
-
-            $listeners[] = $resolved;
+            $listeners[] = $container->get($listener, ClassListenerInterface::class);
         }
 
         return new ClassListenerProvider($listeners);

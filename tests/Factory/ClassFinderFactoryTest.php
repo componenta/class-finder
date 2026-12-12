@@ -6,30 +6,14 @@ use Componenta\ClassFinder\ClassFinder;
 use Componenta\ClassFinder\ConfigKey;
 use Componenta\ClassFinder\Factory\ClassFinderFactory;
 use Componenta\ClassFinder\Filter\PatternFilter;
+use Componenta\ClassFinder\Tests\Factory\FactoryServices;
 use Componenta\ClassFinder\Tests\Fixture\UserController;
 use Componenta\Filter\PredicateInterface;
-use Psr\Container\ContainerInterface;
 
 it('builds a class finder with filters configured through ConfigKey', function () {
-    $container = new class implements ContainerInterface {
-        public function get(string $id): mixed
-        {
-            if ($id === 'config') {
-                return [
-                    ConfigKey::FILTERS => [
-                        PatternFilter::exactFqn(UserController::class),
-                    ],
-                ];
-            }
-
-            throw new RuntimeException(sprintf('Unknown service "%s"', $id));
-        }
-
-        public function has(string $id): bool
-        {
-            return $id === 'config';
-        }
-    };
+    $container = (new FactoryServices())->withConfig([
+        ConfigKey::FILTERS => [PatternFilter::exactFqn(UserController::class)],
+    ]);
 
     $finder = (new ClassFinderFactory())($container);
     $classes = $finder->find(dirname(__DIR__) . '/Fixture')->toArray();
@@ -49,25 +33,7 @@ it('accepts pure predicates from configured filters', function () {
         }
     };
 
-    $container = new class($predicate) implements ContainerInterface {
-        public function __construct(private readonly PredicateInterface $predicate)
-        {
-        }
-
-        public function get(string $id): mixed
-        {
-            if ($id === 'config') {
-                return [ConfigKey::FILTERS => [$this->predicate]];
-            }
-
-            throw new RuntimeException(sprintf('Unknown service "%s"', $id));
-        }
-
-        public function has(string $id): bool
-        {
-            return $id === 'config';
-        }
-    };
+    $container = (new FactoryServices())->withConfig([ConfigKey::FILTERS => [$predicate]]);
 
     $classes = (new ClassFinderFactory())($container)
         ->find(dirname(__DIR__) . '/Fixture')

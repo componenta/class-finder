@@ -20,7 +20,7 @@ composer require componenta/class-finder
 - `symfony/finder`
 - `componenta/tokenizer` 1.0.1+
 - `componenta/filter` 2.x
-- `componenta/config` 3.x or 4.x
+- `componenta/config` ^4.1
 - `componenta/arrayable`
 - `componenta/iterator` 1.1.2+
 - `psr/container`
@@ -289,9 +289,11 @@ available independently of application builds.
 
 ## Container Integration
 
-The Config 3.x and 4.x factory/composition contracts are tested independently of
-a specific DI implementation. The separate DI 5.x integration tests use Config 3.x,
-as required by DI 5.x itself.
+The factories receive `Componenta\Config\ContainerValue` and use its configuration
+for filters and listeners. To invoke them directly, pass
+`new ContainerValue($services, $config)` with a PSR-11 container and the runtime
+configuration. Named listener services must implement `ClassListenerInterface`.
+The Config 4.1 contract tests also run independently of Componenta DI.
 
 Pass the package's configuration provider to your composition root. It returns
 factory registrations for the finder, listener provider and notifier:
@@ -312,8 +314,8 @@ config remains fail-fast: every listener entry must be an instance or a service 
 resolving to `ClassListenerInterface`.
 
 Optional tokenizer and logger services may be omitted. If registered under their
-interface IDs, they must resolve to compatible instances; a registered `null`
-or incompatible service is a configuration error, not a request to use defaults.
+interface IDs, they must resolve to compatible instances. A registered `null`
+or incompatible service raises `InvalidContainerValueException`.
 
 ## Development
 

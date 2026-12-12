@@ -20,11 +20,10 @@ jobs:
           php-version: ${{ matrix.php }}
           coverage: none
           tools: composer:v2
-      - name: Install Config 4 without the DI 5 development dependency
+      - name: Install Config 4.1 without the DI development dependency
         shell: bash
         run: |
           composer remove --dev --no-update componenta/di
-          composer require --no-update 'componenta/config:^4.0'
           composer update --no-interaction --prefer-dist
           php -r 'require "vendor/autoload.php"; if (!str_starts_with(Composer\InstalledVersions::getVersion("componenta/config"), "4.")) { throw new RuntimeException("Config 4 was not installed."); }'
           composer show componenta/config

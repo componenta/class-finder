@@ -14,6 +14,7 @@ use Componenta\ClassFinder\Filter\PatternFilter;
 use Componenta\ClassFinder\Tests\Fixture\SpyListener;
 use Componenta\ClassFinder\Tests\Fixture\UserController;
 use Componenta\Config\ConfigFactory;
+use Componenta\Config\ContainerValue;
 use Componenta\Config\Environment;
 use Psr\Container\ContainerInterface;
 
@@ -38,12 +39,12 @@ it('composes discovery configuration and resolves services through their PSR-11 
             ClassListenerNotifier::class => ClassListenerNotifierFactory::class,
         ]);
 
-    $container = new class($composition->config, $listener) implements ContainerInterface {
+    $services = new class($listener) implements ContainerInterface {
         private array $services;
 
-        public function __construct(\Componenta\Config\Config $config, SpyListener $listener)
+        public function __construct(SpyListener $listener)
         {
-            $this->services = ['config' => $config, 'discovery.listener' => $listener];
+            $this->services = ['discovery.listener' => $listener];
         }
 
         public function has(string $id): bool
@@ -66,9 +67,10 @@ it('composes discovery configuration and resolves services through their PSR-11 
         }
     };
 
+    $container = new ContainerValue($services, $composition->config);
     $classes = (new ClassFinderFactory())($container)->find(__DIR__ . '/Fixture');
     $provider = (new ClassListenerProviderFactory())($container);
-    $container->register(ClassListenerProviderInterface::class, $provider);
+    $services->register(ClassListenerProviderInterface::class, $provider);
     (new ClassListenerNotifierFactory())($container)->notify($classes);
 
     expect($provider->getClassListeners())->toBe([$listener])

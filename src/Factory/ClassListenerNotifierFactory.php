@@ -7,16 +7,14 @@ namespace Componenta\ClassFinder\Factory;
 use Componenta\ClassFinder\ClassListenerProvider;
 use Componenta\ClassFinder\ClassListenerProviderInterface;
 use Componenta\ClassFinder\ClassListenerNotifier;
-use Psr\Container\ContainerInterface;
+use Componenta\Config\ContainerValue;
 
 final class ClassListenerNotifierFactory
 {
-    public function __invoke(ContainerInterface $container): ClassListenerNotifier
+    public function __invoke(ContainerValue $container): ClassListenerNotifier
     {
-        $provider = $container->has(ClassListenerProviderInterface::class)
-            ? $container->get(ClassListenerProviderInterface::class)
-            : new ClassListenerProvider();
-
-        return new ClassListenerNotifier($provider);
+        return new ClassListenerNotifier(
+            $container->find(ClassListenerProviderInterface::class) ?? new ClassListenerProvider(),
+        );
     }
 }
