@@ -43,7 +43,7 @@ jobs:
           php-version: ${{ matrix.php }}
           coverage: none
           tools: composer:v2
-      - uses: componenta/skeleton/.github/actions/source-packages@e012e370e327380093bf3bfef38eec16f5a826e1
+      - uses: componenta/skeleton/.github/actions/source-packages@2c0aa0e7f18ed503844073c6c363c11c7b0056c8
         if: matrix.candidate
         with:
           packages: 'config di'
