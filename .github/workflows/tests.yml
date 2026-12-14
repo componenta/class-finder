@@ -32,7 +32,7 @@ jobs:
       - name: Lint PHP sources and tests
         run: find src tests benchmarks -name '*.php' -print0 | xargs -0 -n1 php -l
 
-      - uses: componenta/skeleton/.github/actions/source-packages@2a2a36d876f9ab1857c748f225901165f48e9fde
+      - uses: componenta/skeleton/.github/actions/source-packages@983db8be4164f95eda59131ec4499058850af314
         with:
           packages: 'config'
       - name: Install dependencies
