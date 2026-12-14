@@ -5,7 +5,7 @@ on:
 
 jobs:
   app:
-    name: PHP ${{ matrix.php }} / App ${{ matrix.release }}
+    name: PHP ${{ matrix.php }} / ${{ matrix.candidate && 'coordinated sources' || format('App {0} with Class Finder 2.3.0', matrix.release) }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -19,10 +19,17 @@ jobs:
             release: v6.0.0
           - php: '8.5'
             release: v6.0.0
+          - php: '8.5.13'
+            candidate: true
+            release: 470e5ff18bd47dad2572c353e8859d25374ee3cd
+          - php: '8.5'
+            candidate: true
+            release: 470e5ff18bd47dad2572c353e8859d25374ee3cd
 
     steps:
       - uses: actions/checkout@v7
         with:
+          ref: ${{ matrix.candidate && github.sha || 'v2.3.0' }}
           path: .audit-deps/class-finder
           persist-credentials: false
       - uses: actions/checkout@v7
@@ -36,19 +43,26 @@ jobs:
           php-version: ${{ matrix.php }}
           coverage: none
           tools: composer:v2
-      - uses: componenta/skeleton/.github/actions/source-packages@983db8be4164f95eda59131ec4499058850af314
+      - uses: componenta/skeleton/.github/actions/source-packages@e012e370e327380093bf3bfef38eec16f5a826e1
+        if: matrix.candidate
         with:
-          packages: 'config'
+          packages: 'config di'
           manifest: .audit-deps/app/composer.json
-      - name: Install the Class Finder checkout with released App dependencies
+      - name: Verify the selected Class Finder and App pair
         working-directory: .audit-deps/app
         shell: bash
+        env:
+          FINDER_VERSION: ${{ matrix.candidate && '2.4.0' || '2.3.0' }}
         run: |
-          composer config repositories.audit-class-finder '{"type":"path","url":"../class-finder","options":{"symlink":false,"versions":{"componenta/class-finder":"2.4.0"}}}'
+          composer config repositories.audit-class-finder '{"type":"path","url":"../class-finder","options":{"symlink":false,"versions":{"componenta/class-finder":"'"$FINDER_VERSION"'"}}}'
           composer update --no-interaction --prefer-dist
           php -r '
               $lock = json_decode(file_get_contents("composer.lock"), true, flags: JSON_THROW_ON_ERROR);
               $packages = array_column($lock["packages"], null, "name");
+              $finder = $packages["componenta/class-finder"];
+              if ($finder["dist"]["type"] !== "path" || $finder["version"] !== getenv("FINDER_VERSION")) {
+                  throw new RuntimeException("Unexpected Class Finder source or version.");
+              }
               foreach (["componenta/tokenizer", "componenta/iterator"] as $name) {
                   if (($packages[$name]["dist"]["type"] ?? null) !== "zip") {
                       throw new RuntimeException("Expected a published archive for " . $name);

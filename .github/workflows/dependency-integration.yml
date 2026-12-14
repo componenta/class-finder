@@ -5,7 +5,7 @@ on:
 
 jobs:
   integration:
-    name: PHP ${{ matrix.php }} (published dependencies)
+    name: PHP ${{ matrix.php }} / released discovery dependencies
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -19,9 +19,12 @@ jobs:
           php-version: ${{ matrix.php }}
           coverage: none
           tools: composer:v2
-      - uses: componenta/skeleton/.github/actions/source-packages@983db8be4164f95eda59131ec4499058850af314
+      - uses: componenta/skeleton/.github/actions/source-packages@e012e370e327380093bf3bfef38eec16f5a826e1
         with:
           packages: 'config'
+      - name: Use the PHP 8.4 package profile without the DI 6 development dependency
+        if: matrix.php == '8.4'
+        run: composer remove --dev --no-update componenta/di
       - name: Install released discovery dependencies
         shell: bash
         run: |
@@ -37,8 +40,17 @@ jobs:
           '
       - name: Verify cross-package discovery behavior
         run: php tests/integration/audited-dependencies.php
-      - run: composer test
-      - run: vendor/bin/pest --reverse-order
+      - name: Run discovery contracts in both orders
+        shell: bash
+        run: |
+          args=()
+          if [[ "$PHP_PROFILE" == "8.4" ]]; then
+            args+=(--exclude-group=componenta-di)
+          fi
+          vendor/bin/pest "${args[@]}"
+          vendor/bin/pest --reverse-order "${args[@]}"
+        env:
+          PHP_PROFILE: ${{ matrix.php }}
 
       - name: Benchmark released dependencies
         if: matrix.php == '8.5'
