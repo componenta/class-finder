@@ -21,10 +21,10 @@ jobs:
             release: v6.0.0
           - php: '8.5.13'
             candidate: true
-            release: 72dd9943f268ecd47875def00a33485cce0a1c2f
+            release: 7ea111134ed231dd3d52b700138d5ba96ec07298
           - php: '8.5'
             candidate: true
-            release: 72dd9943f268ecd47875def00a33485cce0a1c2f
+            release: 7ea111134ed231dd3d52b700138d5ba96ec07298
 
     steps:
       - uses: actions/checkout@v7
@@ -43,7 +43,7 @@ jobs:
           php-version: ${{ matrix.php }}
           coverage: none
           tools: composer:v2
-      - uses: componenta/skeleton/.github/actions/source-packages@846742991dd8994be7b95d45e2b9f6adfda6afa0
+      - uses: componenta/skeleton/.github/actions/source-packages@e76ff78d36d8b26984e426933e860b869e47da60
         if: matrix.candidate
         with:
           packages: 'config di'
