@@ -21,6 +21,8 @@ final readonly class ClassListenerNotifier
     public function notify(ClassIteratorInterface $classes): void
     {
         $listeners = [];
+        // Validate entries from user-defined providers before any listener runs.
+        /** @var mixed $listener */
         foreach ($this->provider->getClassListeners() as $listener) {
             if (!$listener instanceof ClassListenerInterface) {
                 throw new \UnexpectedValueException('Listener provider must yield ClassListenerInterface instances.');

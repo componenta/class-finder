@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Componenta\ClassFinder\Filter;
 
 use Componenta\Filter\AbstractFilter;
+use Componenta\Filter\StringList;
 use Componenta\Tokenizer\ClassInfo;
 
 /**
@@ -22,11 +23,7 @@ final class InValuesFilter extends AbstractFilter
     ) {
         parent::__construct($iterable);
         $names = [];
-        foreach ($values as $value) {
-            if (!is_string($value)) {
-                throw new \InvalidArgumentException('Class names must be strings.');
-            }
-
+        foreach (StringList::normalize($values, 'values') as $value) {
             $names[$value] = true;
         }
         $this->valueSet = $names;

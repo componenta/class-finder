@@ -11,6 +11,7 @@ final class AttributePatternFilter extends AbstractFilter
 {
     use SearchesClassMembers;
 
+    /** @var \Closure(string): bool */
     private \Closure $matcher;
 
     public function __construct(
@@ -22,7 +23,7 @@ final class AttributePatternFilter extends AbstractFilter
         // Exact attribute identifiers follow PHP's case-insensitive name
         // matching. Wildcard patterns retain their textual semantics.
         $this->matcher = strpbrk($pattern, '*?[') === false
-            ? static fn (string $name): bool => strcasecmp($name, ltrim($pattern, '\\')) === 0
+            ? self::exactMatcher($pattern)
             : PatternMatcher::create($pattern);
     }
 
@@ -41,17 +42,10 @@ final class AttributePatternFilter extends AbstractFilter
             return false;
         }
 
-        $matcher = $this->matcher;
-
-        return $this->searchMemberAttributes(
-            $reflector,
-            static fn(array $attrs): bool => array_any(
-                $attrs,
-                static fn($attr) => $matcher($attr->getName()),
-            ),
-        );
+        return $this->searchMemberAttributes($reflector, $this->checkAttributes(...));
     }
 
+    /** @param list<\ReflectionAttribute<object>> $attributes */
     private function checkAttributes(array $attributes): bool
     {
         if (empty($attributes)) {
@@ -69,7 +63,18 @@ final class AttributePatternFilter extends AbstractFilter
 
     public static function exactAttribute(string $attributeName, bool $deepSearch = false): self
     {
-        return new self($attributeName, $deepSearch);
+        $filter = new self($attributeName, $deepSearch);
+        $filter->matcher = self::exactMatcher($attributeName);
+
+        return $filter;
+    }
+
+    /** @return \Closure(string): bool */
+    private static function exactMatcher(string $attributeName): \Closure
+    {
+        $identifier = ltrim($attributeName, '\\');
+
+        return static fn (string $name): bool => strcasecmp($name, $identifier) === 0;
     }
 
     /** @param array<array-key, string> $attributeNames */

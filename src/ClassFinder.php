@@ -28,7 +28,7 @@ final class ClassFinder implements ClassFinderInterface, FilterableInterface
     private LoggerInterface $logger;
 
     /**
-     * @param iterable<PredicateInterface>|PredicateInterface $filters
+     * @param iterable<mixed, mixed>|PredicateInterface $filters Each element is checked by Filterable.
      */
     public function __construct(
         iterable|PredicateInterface $filters = [],
@@ -74,7 +74,12 @@ final class ClassFinder implements ClassFinderInterface, FilterableInterface
         return $snapshot;
     }
 
-    /** @return \Generator<string, ClassInfo> */
+    /**
+     * @param string|string[] $dirs
+     * @param string|string[] $exclude
+     * @param int-mask-of<TokenizerInterface::SEARCH_*> $mode
+     * @return \Generator<string, ClassInfo>
+     */
     private function createGenerator(
         string|array $dirs,
         string|array $exclude,
@@ -101,6 +106,8 @@ final class ClassFinder implements ClassFinderInterface, FilterableInterface
 
             try {
                 $content = $file->getContents();
+                // Custom tokenizers can return entries outside their PHPDoc contract.
+                /** @var iterable<mixed, mixed> $declarations */
                 $declarations = $this->tokenizer->parse($content, $mode);
 
                 foreach ($declarations as $declaration) {

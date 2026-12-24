@@ -11,6 +11,7 @@ namespace Componenta\ClassFinder\Filter;
  */
 final class PatternMatcher
 {
+    /** @return \Closure(string): bool */
     public static function create(string $pattern): \Closure
     {
         if (strpbrk($pattern, '?[') !== false) {

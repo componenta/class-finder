@@ -184,7 +184,9 @@ PatternFilter::fqn('App\\*\\*Controller');
 PatternFilter::in(['UserController', 'PostController']);
 ```
 
-Use `exactNamespace()` when the input is a namespace without wildcard. Patterns are case-sensitive. A pattern ending in a single `\\*` selects a namespace
+`exactMatch()`, `exactFqn()`, `exactNamespace()` and `AttributePatternFilter::exactAttribute()` treat `*`, `?` and brackets literally. Use the pattern constructors or `fqn()` to expand wildcards.
+
+Patterns are case-sensitive. A pattern ending in a single `\\*` selects a namespace
 and its children; other patterns containing namespace separators target the full name.
 Use `fqn()` to explicitly target the fully qualified name.
 Use `exactNamespace('')` to select declarations in the global namespace.

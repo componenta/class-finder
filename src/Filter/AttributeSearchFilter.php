@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Componenta\ClassFinder\Filter;
 
 use Componenta\Filter\AbstractFilter;
+use Componenta\Filter\StringList;
 use Componenta\Tokenizer\ClassInfo;
 use ReflectionClass;
 
@@ -19,7 +20,7 @@ final class AttributeSearchFilter extends AbstractFilter
     private array $attributeClasses = [];
     /** @var list<string> */
     private array $attributePatterns = [];
-    /** @var list<\Closure> */
+    /** @var list<\Closure(string): bool> */
     private array $patternMatchers = [];
     private bool $hasAttributeClasses = false;
     private bool $hasAttributePatterns = false;
@@ -42,11 +43,7 @@ final class AttributeSearchFilter extends AbstractFilter
     /** @param array<array-key, string> $attributes */
     private function categorizeAttributes(array $attributes): void
     {
-        foreach ($attributes as $attr) {
-            if (!is_string($attr)) {
-                throw new \InvalidArgumentException('Attribute names and patterns must be strings.');
-            }
-
+        foreach (StringList::normalize($attributes, 'attributes') as $attr) {
             if ($this->isPattern($attr)) {
                 $this->attributePatterns[] = $attr;
             } else {
@@ -100,7 +97,10 @@ final class AttributeSearchFilter extends AbstractFilter
             : $deepMatchCount > 0;
     }
 
-    /** @return array{array<int, true>, array<int, true>} */
+    /**
+     * @param ReflectionClass<object> $reflector
+     * @return array{array<int, true>, array<int, true>}
+     */
     private function checkElement(ReflectionClass $reflector): array
     {
         $matchedClasses = [];
@@ -146,6 +146,7 @@ final class AttributeSearchFilter extends AbstractFilter
     }
 
     /**
+     * @param ReflectionClass<object> $reflector
      * @param array<int, true> $matchedClasses Already matched attribute class indices
      * @param array<int, true> $matchedPatterns Already matched pattern indices
      */

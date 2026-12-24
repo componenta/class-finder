@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Componenta\ClassFinder\Filter;
 
 use Componenta\Filter\AbstractFilter;
+use Componenta\Filter\StringList;
 use Componenta\Tokenizer\ClassInfo;
 
 /** Filters classes that implement ANY of the specified interfaces (OR logic). */
@@ -20,15 +21,7 @@ final class ImplementsAnyFilter extends AbstractFilter
     public function __construct(array $interfaces, iterable $iterable = [])
     {
         parent::__construct($iterable);
-        $snapshot = [];
-        foreach ($interfaces as $interface) {
-            if (!is_string($interface)) {
-                throw new \InvalidArgumentException('Interface names must be strings.');
-            }
-
-            $snapshot[] = $interface;
-        }
-        $this->interfaces = $snapshot;
+        $this->interfaces = array_values(StringList::normalize($interfaces, 'interfaces'));
     }
 
     public function accept(mixed $value, string|int|null $key = null): bool

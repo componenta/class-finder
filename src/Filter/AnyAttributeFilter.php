@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Componenta\ClassFinder\Filter;
 
 use Componenta\Filter\AbstractFilter;
+use Componenta\Filter\StringList;
 use Componenta\Tokenizer\ClassInfo;
 
 /**
@@ -25,11 +26,7 @@ final class AnyAttributeFilter extends AbstractFilter
     ) {
         parent::__construct($iterable);
         $names = [];
-        foreach ($attributeNames as $name) {
-            if (!is_string($name)) {
-                throw new \InvalidArgumentException('Attribute names must be strings.');
-            }
-
+        foreach (StringList::normalize($attributeNames, 'attributeNames') as $name) {
             $names[strtolower(ltrim($name, '\\'))] = true;
         }
         $this->attributesFlipped = $names;

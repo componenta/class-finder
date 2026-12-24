@@ -22,7 +22,9 @@ final class PatternFilter extends AbstractFilter
     private const string TARGET_NAMESPACE = 'namespace';
     private const string TARGET_FQN = 'fqn';
 
+    /** @var \Closure(ClassInfo): string */
     private \Closure $subjectExtractor;
+    /** @var \Closure(string): bool */
     private \Closure $matcher;
     private(set) string $detectedTarget;
 
@@ -74,6 +76,7 @@ final class PatternFilter extends AbstractFilter
         return false;
     }
 
+    /** @return \Closure(ClassInfo): string */
     private function createSubjectExtractor(string $target): \Closure
     {
         return match ($target) {
@@ -84,6 +87,7 @@ final class PatternFilter extends AbstractFilter
         };
     }
 
+    /** @return \Closure(string): bool */
     private function createMatcher(string $pattern): \Closure
     {
         if ($this->detectedTarget === 'namespace' && str_ends_with($pattern, '\\*')) {
@@ -97,7 +101,8 @@ final class PatternFilter extends AbstractFilter
 
     public static function exactMatch(string $value): self
     {
-        return new self($value);
+        $target = str_contains($value, '\\') ? self::TARGET_FQN : self::TARGET_NAME;
+        return self::forTarget($value, $target, exact: true);
     }
 
     public static function contains(string $substring): self
@@ -122,12 +127,12 @@ final class PatternFilter extends AbstractFilter
 
     public static function exactNamespace(string $namespace): self
     {
-        return self::forTarget($namespace, self::TARGET_NAMESPACE);
+        return self::forTarget($namespace, self::TARGET_NAMESPACE, exact: true);
     }
 
     public static function exactFqn(string $fullyQualifiedName): self
     {
-        return self::forTarget($fullyQualifiedName, self::TARGET_FQN);
+        return self::forTarget($fullyQualifiedName, self::TARGET_FQN, exact: true);
     }
 
     public static function fqn(string $pattern): self
@@ -141,12 +146,14 @@ final class PatternFilter extends AbstractFilter
         return new InValuesFilter($values);
     }
 
-    private static function forTarget(string $pattern, string $target): self
+    private static function forTarget(string $pattern, string $target, bool $exact = false): self
     {
         $filter = new self($pattern);
         $filter->detectedTarget = $target;
         $filter->subjectExtractor = $filter->createSubjectExtractor($target);
-        $filter->matcher = $filter->createMatcher($pattern);
+        $filter->matcher = $exact
+            ? static fn (string $subject): bool => $subject === $pattern
+            : $filter->createMatcher($pattern);
 
         return $filter;
     }

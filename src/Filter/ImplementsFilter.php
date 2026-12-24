@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Componenta\ClassFinder\Filter;
 
 use Componenta\Filter\AbstractFilter;
+use Componenta\Filter\StringList;
 use Componenta\Tokenizer\ClassInfo;
 
 /**
@@ -23,15 +24,7 @@ final class ImplementsFilter extends AbstractFilter
     public function __construct(string|array $interfaces, iterable $iterable = [])
     {
         parent::__construct($iterable);
-        $snapshot = [];
-        foreach (is_array($interfaces) ? $interfaces : [$interfaces] as $interface) {
-            if (!is_string($interface)) {
-                throw new \InvalidArgumentException('Interface names must be strings.');
-            }
-
-            $snapshot[] = $interface;
-        }
-        $this->interfaces = $snapshot;
+        $this->interfaces = array_values(StringList::normalize((array) $interfaces, 'interfaces'));
     }
 
     public function accept(mixed $value, string|int|null $key = null): bool

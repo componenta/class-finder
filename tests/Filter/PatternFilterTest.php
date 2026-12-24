@@ -2,12 +2,44 @@
 
 declare(strict_types=1);
 
+use Componenta\ClassFinder\ClassIterator;
+use Componenta\ClassFinder\Filter\AttributePatternFilter;
 use Componenta\ClassFinder\Filter\PatternFilter;
+use Componenta\ClassFinder\Tests\Fixture\ClassWithAttribute;
+use Componenta\ClassFinder\Tests\Fixture\ClassWithMethodAttribute;
 use Componenta\ClassFinder\Tests\Fixture\ClassInfoFactory;
 use Componenta\ClassFinder\Tests\Fixture\UserController;
 use Componenta\ClassFinder\Tests\Fixture\ProductController;
 use Componenta\ClassFinder\Tests\Fixture\UserService;
 use Componenta\ClassFinder\Tests\Fixture\ScanTarget;
+
+it('does not expand wildcard characters in exact searches', function (
+    string $class,
+    Closure $exact,
+    Closure $pattern,
+): void {
+    $entry = ClassInfoFactory::fromClass($class);
+    $classes = new ClassIterator([$entry]);
+
+    expect($classes->withFilter($pattern())->toArray())->toBe([$entry])
+        ->and($classes->withFilter($exact())->toArray())->toBe([]);
+})->with([
+    'name' => [UserController::class,
+        static fn () => PatternFilter::exactMatch('*Controller'),
+        static fn () => new PatternFilter('*Controller')],
+    'namespace' => [UserController::class,
+        static fn () => PatternFilter::exactNamespace('Componenta\\*'),
+        static fn () => PatternFilter::namespace('Componenta')],
+    'qualified name' => [UserController::class,
+        static fn () => PatternFilter::exactFqn('*\\UserControlle?'),
+        static fn () => PatternFilter::fqn('*\\UserControlle?')],
+    'class attribute' => [ClassWithAttribute::class,
+        static fn () => AttributePatternFilter::exactAttribute('*Attribut[e]'),
+        static fn () => new AttributePatternFilter('*Attribut[e]')],
+    'member attribute' => [ClassWithMethodAttribute::class,
+        static fn () => AttributePatternFilter::exactAttribute('*Attribute', true),
+        static fn () => new AttributePatternFilter('*Attribute', true)],
+]);
 
 describe('suffix pattern (*Controller)', function () {
     it('matches classes ending with the suffix', function (string $class, bool $expected) {
