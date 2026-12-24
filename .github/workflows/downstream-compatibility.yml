@@ -21,10 +21,10 @@ jobs:
             release: v6.0.0
           - php: '8.5.13'
             candidate: true
-            release: 7ea111134ed231dd3d52b700138d5ba96ec07298
+            release: 4257527d99c90013881e5999600b9d645b6660e5
           - php: '8.5'
             candidate: true
-            release: 7ea111134ed231dd3d52b700138d5ba96ec07298
+            release: 4257527d99c90013881e5999600b9d645b6660e5
 
     steps:
       - uses: actions/checkout@v7
