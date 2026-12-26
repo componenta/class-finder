@@ -18,11 +18,11 @@ composer require componenta/class-finder
 
 - PHP 8.4+
 - `symfony/finder`
-- `componenta/tokenizer` 1.0.1+
-- `componenta/filter` 2.x
+- `componenta/tokenizer` ^1.0.3
+- `componenta/filter` ^3.0.2
 - `componenta/config` ^4.1
 - `componenta/arrayable`
-- `componenta/iterator` 1.1.2+
+- `componenta/iterator` ^3.0
 - `psr/container`
 - `psr/log`
 
