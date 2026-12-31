@@ -98,7 +98,7 @@ final class AttributeSearchFilter extends AbstractFilter
     }
 
     /**
-     * @param ReflectionClass<object> $reflector
+     * @param ReflectionClass<covariant object> $reflector
      * @return array{array<int, true>, array<int, true>}
      */
     private function checkElement(ReflectionClass $reflector): array
@@ -146,7 +146,7 @@ final class AttributeSearchFilter extends AbstractFilter
     }
 
     /**
-     * @param ReflectionClass<object> $reflector
+     * @param ReflectionClass<covariant object> $reflector
      * @param array<int, true> $matchedClasses Already matched attribute class indices
      * @param array<int, true> $matchedPatterns Already matched pattern indices
      */

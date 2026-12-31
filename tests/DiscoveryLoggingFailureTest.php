@@ -16,8 +16,11 @@ it('preserves the original discovery failure even if reporting it fails', functi
         }
     };
     $logger = new class extends AbstractLogger {
+        public array $warnings = [];
+
         public function log($level, string|Stringable $message, array $context = []): void
         {
+            $this->warnings[] = [$level, $context];
             throw new RuntimeException('Logger unavailable.');
         }
     };
@@ -33,4 +36,11 @@ it('preserves the original discovery failure even if reporting it fails', functi
 
         expect($caught)->toBe($failure);
     }
+
+    expect($logger->warnings)->toHaveCount(1);
+    [$level, $context] = $logger->warnings[0];
+    expect($level)->toBe('warning')
+        ->and($context['exception'])->toBe($failure)
+        ->and(dirname($context['file']))->toBe(realpath(__DIR__ . '/Fixture/ScanTarget'))
+        ->and(is_file($context['file']))->toBeTrue();
 });

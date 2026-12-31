@@ -25,6 +25,19 @@ it('discovers all PHP declarations in a directory', function () {
         ->toContain('ScannedAbstract');
 });
 
+it('skips repeated paths without losing later declarations from another directory', function (): void {
+    $names = static function (string|array $directories): array {
+        $items = (new ClassFinder())->find($directories)->toArray();
+        $names = array_map(static fn ($info) => $info->fullyQualifiedName, $items);
+        sort($names);
+        return $names;
+    };
+    $root = dirname($this->scanDir);
+    $expected = $names($root);
+    expect(count($expected))->toBeGreaterThan(count($names($this->scanDir)))
+        ->and($names([$this->scanDir, $this->scanDir . '/.', $root]))->toBe($expected);
+});
+
 it('filters declaration types by search mode', function () {
     $finder = new ClassFinder();
 
